@@ -40,6 +40,8 @@ type Intent = {
   setupIntentId?: string;
   joursEssai?: number;
   prixMensuel?: number;
+  prixOriginal?: number;
+  promotion?: { nom: string; pourcentage: number; dateFin?: string | null } | null;
 };
 
 /** Couleur d'accent Stripe alignée sur le thème du rôle (les tokens sont en oklch). */
@@ -325,6 +327,11 @@ function Page() {
                 </p>
                 {modeEssai && (
                   <p className="mt-1 text-xs text-primary-foreground/80">Puis {euros(prixMensuel * 100)} / mois après {joursEssai} jours d'essai gratuit.</p>
+                )}
+                {intent?.promotion && (
+                  <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary-foreground/15 px-2.5 py-1 text-xs font-medium">
+                    <Sparkles className="h-3.5 w-3.5" />Promotion « {intent.promotion.nom} » : −{intent.promotion.pourcentage} %
+                  </p>
                 )}
               </div>
               <div className="space-y-4 p-6">

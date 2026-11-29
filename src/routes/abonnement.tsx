@@ -32,13 +32,17 @@ export const Route = createFileRoute("/abonnement")({
 
 const demo = {
   plan: "premium", statut: "actif", prixMensuel: 149, dateDebut: "2026-01-01", dateFin: "2027-01-01",
-  quota: { enfantsMax: 60, enfantsInscrits: 42, utilisateursMax: 15, utilisateurs: 9 },
+  quota: { enfantsMax: 60, enfantsInscrits: 42, etablissementsMax: 1, etablissementsInscrits: 1, utilisateursMax: 15, utilisateurs: 9 },
+  limites: { actif: true, plan: "premium", enfantsMax: 60, enfantsUtilises: 42, etablissementsMax: 1, etablissementsUtilises: 1, engagementMinMois: 0, enfantsBloques: 0, etablissementsBloques: 0 },
+  promotion: { nom: "Black Friday", pourcentage: 50, dateFin: "2026-12-01" },
   factures: [{ _id: "f1", date: "2026-10-01", montant: 149 }, { _id: "f2", date: "2026-09-01", montant: 149 }, { _id: "f3", date: "2026-08-01", montant: 149 }],
 };
 
 function Box({ label, value }: { label: string; value: string }) {
   return <div className="rounded-xl border bg-muted/40 p-4"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 font-display text-xl font-semibold">{value}</p></div>;
 }
+
+const statutLabel: Record<string, string> = { actif: "Actif", essai: "Essai", suspendu: "Suspendu", resilie: "Résilié", annule: "Annulé", en_attente: "En attente", sans_abonnement: "Sans abonnement" };
 
 function Page() {
   const hydrated = useHydrated();
@@ -95,7 +99,6 @@ function Page() {
         {(a: any) => {
           if (!a) return <p className="text-sm text-muted-foreground">Aucun abonnement actif. Choisissez une formule ci-dessous pour commencer.</p>;
           const q = a.quota ?? {};
-          const pct = q.enfantsMax ? Math.round(((q.enfantsInscrits ?? 0) / q.enfantsMax) * 100) : 0;
           return (
             <div className="space-y-6">
               {a.statut === "en_attente" && (
@@ -113,22 +116,49 @@ function Page() {
               )}
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p className="font-display text-3xl font-semibold capitalize">{a.plan ?? a.tarif?.nom ?? "—"}</p>
-                  <p className="text-muted-foreground">{a.prixMensuel ?? a.tarif?.prixMensuel ?? "—"} € / mois</p>
+                  <p className="font-display text-3xl font-semibold capitalize">{a.plan ?? "Aucune formule"}</p>
+                  <p className="text-muted-foreground">{a.plan ? `${a.prixMensuel ?? a.tarif?.prixMensuel ?? "—"} € / mois` : "Choisissez une formule pour activer votre abonnement."}</p>
                 </div>
-                <Pill tone={a.statut === "actif" ? "success" : "warning"}>{a.statut}</Pill>
+                <Pill tone={a.statut === "actif" ? "success" : "warning"}>{statutLabel[a.statut] ?? a.statut}</Pill>
               </div>
               {(a.groupe || a.groupeId || a.herite) && (
                 <p className="rounded-lg bg-accent/60 p-3 text-sm">
                   Abonnement de groupe : il couvre toutes les crèches rattachées. Aucun abonnement individuel n'est nécessaire.
                 </p>
               )}
-              <div className="grid gap-4 sm:grid-cols-3">
-                <Box label="Enfants inscrits" value={`${q.enfantsInscrits ?? "—"} / ${q.enfantsMax ?? "—"}`} />
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <Box label="Enfants inscrits" value={`${q.enfantsInscrits ?? 0} / ${q.enfantsMax ?? "∞"}`} />
+                <Box label="Crèches" value={`${q.etablissementsInscrits ?? 0} / ${q.etablissementsMax ?? "∞"}`} />
                 <Box label="Utilisateurs" value={`${q.utilisateurs ?? "—"} / ${q.utilisateursMax ?? "—"}`} />
                 <Box label="Renouvellement" value={fmtDate(a.dateFin)} />
               </div>
-              <div><p className="mb-1 text-sm text-muted-foreground">Utilisation du quota enfants : {pct} %</p><Progress value={pct} /></div>
+              {a.promotion && (
+                <p className="rounded-lg bg-success/10 p-3 text-sm text-success">
+                  Promotion « {a.promotion.nom} » appliquée : −{a.promotion.pourcentage} %{a.promotion.dateFin ? ` jusqu'au ${fmtDate(a.promotion.dateFin)}` : ""}. La remise est calculée automatiquement sur votre formule.
+                </p>
+              )}
+              {a.limites && !a.limites.actif && (
+                <div className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
+                  <p className="font-medium">
+                    {a.limites.statut === "resilie" ? "Abonnement résilié" : "Mode découverte sans abonnement"}
+                  </p>
+                  <p className="text-muted-foreground">
+                    1 enfant et 1 crèche sont accessibles pour tester la plateforme.
+                    {(a.limites.enfantsBloques > 0 || a.limites.etablissementsBloques > 0)
+                      ? ` ${a.limites.enfantsBloques + a.limites.etablissementsBloques} dossier(s) restent bloqués jusqu'à la reprise de l'abonnement.`
+                      : " Au-delà, une formule est nécessaire."}
+                  </p>
+                </div>
+              )}
+              {a.limites?.engagementMinMois > 0 && (
+                <p className="rounded-lg bg-accent/60 p-3 text-sm">
+                  Engagement minimum : {a.limites.engagementMinMois} mois. La résiliation anticipée reste possible depuis le portail de facturation selon les conditions de votre formule.
+                </p>
+              )}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div><p className="mb-1 text-sm text-muted-foreground">Utilisation du quota enfants : {q.enfantsMax ? Math.round(((q.enfantsInscrits ?? 0) / q.enfantsMax) * 100) : 0} %</p><Progress value={q.enfantsMax ? Math.round(((q.enfantsInscrits ?? 0) / q.enfantsMax) * 100) : 0} /></div>
+                {q.etablissementsMax ? <div><p className="mb-1 text-sm text-muted-foreground">Utilisation du quota crèches : {Math.round(((q.etablissementsInscrits ?? 0) / q.etablissementsMax) * 100)} %</p><Progress value={Math.round(((q.etablissementsInscrits ?? 0) / q.etablissementsMax) * 100)} /></div> : null}
+              </div>
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" disabled={portalBusy} onClick={ouvrirPortail}>{portalBusy && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}Gérer ma carte et mes factures</Button>
                 <Button variant="outline" onClick={() => toast.info("Demande de résiliation envoyée.")}><CalendarClock className="mr-1 h-4 w-4" />Résilier</Button>
@@ -156,6 +186,13 @@ function Page() {
                 </div>
                 <p className="mb-3 text-2xl font-bold">{p.prix} €<span className="text-sm font-normal text-muted-foreground"> / mois</span></p>
                 {p.prixAnnuel ? <p className="mb-2 text-sm text-muted-foreground">ou {p.prixAnnuel} € / an{p.engagementMois ? ` · engagement ${p.engagementMois} mois` : ""}</p> : null}
+                {(p.maxEnfants || p.maxEtablissements || p.engagementMinMois) ? (
+                  <p className="mb-2 text-xs text-muted-foreground">
+                    {p.maxEnfants ? `Jusqu'à ${p.maxEnfants} enfants` : "Enfants illimités"}
+                    {p.maxEtablissements ? ` · ${p.maxEtablissements} crèches` : ""}
+                    {p.engagementMinMois ? ` · engagement minimum ${p.engagementMinMois} mois` : ""}
+                  </p>
+                ) : null}
                 {p.dureeMois ? <p className="mb-2 text-xs text-muted-foreground">Durée : {p.dureeMois} mois</p> : null}
                 {p.description && <p className="mb-2 text-sm text-muted-foreground">{p.description}</p>}
                 {p.joursEssai > 0 && <p className="mb-2 text-xs font-medium text-success">{p.joursEssai} jours d'essai gratuit</p>}

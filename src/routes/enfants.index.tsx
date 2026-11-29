@@ -7,8 +7,10 @@ import { demoEnfants } from "@/lib/demo-enfants";
 import type { Crud } from "@/components/dash/crud";
 import { EnfantLink } from "@/components/dash/crud";
 import { LierCodeButton, ScanQrButton } from "@/components/dash/liaison";
+import { QuotaBanner } from "@/components/dash/quota-banner";
 import { Button } from "@/components/ui/button";
 import { getSession, roleToKey } from "@/lib/api";
+import { useApiOrDemo } from "@/lib/use-api";
 
 export const Route = createFileRoute("/enfants/")({
   head: () => ({
@@ -25,6 +27,7 @@ export const Route = createFileRoute("/enfants/")({
 });
 
 const demo: any[] = demoEnfants;
+const demoLimites = { actif: true, statut: "actif", plan: "Crèche Premium", enfantsMax: 60, enfantsUtilises: 42, enfantsVisibles: 42, enfantsBloques: 0, etablissementsMax: 1, etablissementsUtilises: 1, etablissementsVisibles: 1, etablissementsBloques: 0, quotaAtteint: false, verrou: false };
 const cols: Col[] = [{label:"Enfant",render:(r)=><EnfantLink e={r} />},{label:"Naissance",render:(r)=>fmtDate(r.dateNaissance)},{label:"Section",render:(r)=>typeof r.section==="object"?r.section?.nom:r.section??"—"},{label:"Allergies",render:(r)=>(r.allergies??[]).length?<Pill tone="danger">{(r.allergies??[]).join(", ")}</Pill>:<Pill tone="success">Aucune</Pill>}];
 
 const crud: Crud = { entity: "un enfant", base: "/enfants", view: "enfant", noCreate: true, fields: [{name:"prenom",label:"Prénom",required:true},{name:"nom",label:"Nom",required:true},{name:"dateNaissance",label:"Naissance",type:"date"},{name:"section",label:"Section"},{name:"groupeSanguin",label:"Groupe sanguin"}] };
@@ -39,5 +42,8 @@ function Page() {
   // Un administrateur / développeur peut aussi inscrire un enfant (supervision),
   // à condition de choisir sa crèche de rattachement.
   const canCreate = role === "creche" || role === "parent" || role === "admin" || role === "dev";
-  return <ListPage crud={role === "directeur" ? undefined : crud} title="Enfants" spec={spec} demo={demo} cols={cols} icon={Baby} realOnly={!getSession()?.demo} actions={canCreate ? <><ScanQrButton /><LierCodeButton /><Button asChild><Link to="/enfants/nouveau"><Plus className="mr-1 h-4 w-4"/>Ajouter</Link></Button></> : undefined} />;
+  // Quotas d'abonnement : visibles pour les comptes soumis aux plafonds.
+  const limites = useApiOrDemo<any>(specs.limitesAbo, demoLimites);
+  const quotaVisible = role === "creche" || role === "parent";
+  return <ListPage crud={role === "directeur" ? undefined : crud} title="Enfants" spec={spec} demo={demo} cols={cols} icon={Baby} realOnly={!getSession()?.demo} before={quotaVisible ? <QuotaBanner limites={limites.data} type="enfant" /> : undefined} actions={canCreate ? <><ScanQrButton /><LierCodeButton /><Button asChild><Link to="/enfants/nouveau"><Plus className="mr-1 h-4 w-4"/>Ajouter</Link></Button></> : undefined} />;
 }

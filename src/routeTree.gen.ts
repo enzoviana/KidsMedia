@@ -55,6 +55,7 @@ import { Route as AdminContactsRouteImport } from './routes/admin.contacts'
 import { Route as AdminGroupesRouteImport } from './routes/admin.groupes'
 import { Route as AdminLiaisonsRouteImport } from './routes/admin.liaisons'
 import { Route as AdminLogsRouteImport } from './routes/admin.logs'
+import { Route as AdminPromotionsRouteImport } from './routes/admin.promotions'
 import { Route as AdminSecuriteRouteImport } from './routes/admin.securite'
 import { Route as AdminTarifsRouteImport } from './routes/admin.tarifs'
 import { Route as AdminUtilisateursRouteImport } from './routes/admin.utilisateurs'
@@ -307,6 +308,11 @@ const AdminLogsRoute = AdminLogsRouteImport.update({
   path: '/admin/logs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminPromotionsRoute = AdminPromotionsRouteImport.update({
+  id: '/admin/promotions',
+  path: '/admin/promotions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminSecuriteRoute = AdminSecuriteRouteImport.update({
   id: '/admin/securite',
   path: '/admin/securite',
@@ -460,6 +466,7 @@ export interface FileRoutesByFullPath {
   '/admin/groupes': typeof AdminGroupesRoute
   '/admin/liaisons': typeof AdminLiaisonsRoute
   '/admin/logs': typeof AdminLogsRoute
+  '/admin/promotions': typeof AdminPromotionsRoute
   '/admin/securite': typeof AdminSecuriteRoute
   '/admin/tarifs': typeof AdminTarifsRoute
   '/admin/utilisateurs': typeof AdminUtilisateursRoute
@@ -529,6 +536,7 @@ export interface FileRoutesByTo {
   '/admin/groupes': typeof AdminGroupesRoute
   '/admin/liaisons': typeof AdminLiaisonsRoute
   '/admin/logs': typeof AdminLogsRoute
+  '/admin/promotions': typeof AdminPromotionsRoute
   '/admin/securite': typeof AdminSecuriteRoute
   '/admin/tarifs': typeof AdminTarifsRoute
   '/admin/utilisateurs': typeof AdminUtilisateursRoute
@@ -599,6 +607,7 @@ export interface FileRoutesById {
   '/admin/groupes': typeof AdminGroupesRoute
   '/admin/liaisons': typeof AdminLiaisonsRoute
   '/admin/logs': typeof AdminLogsRoute
+  '/admin/promotions': typeof AdminPromotionsRoute
   '/admin/securite': typeof AdminSecuriteRoute
   '/admin/tarifs': typeof AdminTarifsRoute
   '/admin/utilisateurs': typeof AdminUtilisateursRoute
@@ -670,6 +679,7 @@ export interface FileRouteTypes {
     | '/admin/groupes'
     | '/admin/liaisons'
     | '/admin/logs'
+    | '/admin/promotions'
     | '/admin/securite'
     | '/admin/tarifs'
     | '/admin/utilisateurs'
@@ -739,6 +749,7 @@ export interface FileRouteTypes {
     | '/admin/groupes'
     | '/admin/liaisons'
     | '/admin/logs'
+    | '/admin/promotions'
     | '/admin/securite'
     | '/admin/tarifs'
     | '/admin/utilisateurs'
@@ -808,6 +819,7 @@ export interface FileRouteTypes {
     | '/admin/groupes'
     | '/admin/liaisons'
     | '/admin/logs'
+    | '/admin/promotions'
     | '/admin/securite'
     | '/admin/tarifs'
     | '/admin/utilisateurs'
@@ -878,6 +890,7 @@ export interface RootRouteChildren {
   AdminGroupesRoute: typeof AdminGroupesRoute
   AdminLiaisonsRoute: typeof AdminLiaisonsRoute
   AdminLogsRoute: typeof AdminLogsRoute
+  AdminPromotionsRoute: typeof AdminPromotionsRoute
   AdminSecuriteRoute: typeof AdminSecuriteRoute
   AdminTarifsRoute: typeof AdminTarifsRoute
   AdminUtilisateursRoute: typeof AdminUtilisateursRoute
@@ -1226,6 +1239,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLogsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/promotions': {
+      id: '/admin/promotions'
+      path: '/admin/promotions'
+      fullPath: '/admin/promotions'
+      preLoaderRoute: typeof AdminPromotionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/securite': {
       id: '/admin/securite'
       path: '/admin/securite'
@@ -1422,6 +1442,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminGroupesRoute: AdminGroupesRoute,
   AdminLiaisonsRoute: AdminLiaisonsRoute,
   AdminLogsRoute: AdminLogsRoute,
+  AdminPromotionsRoute: AdminPromotionsRoute,
   AdminSecuriteRoute: AdminSecuriteRoute,
   AdminTarifsRoute: AdminTarifsRoute,
   AdminUtilisateursRoute: AdminUtilisateursRoute,

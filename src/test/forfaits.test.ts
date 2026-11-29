@@ -22,4 +22,14 @@ describe("forfaitsPourRole", () => {
     const [offre] = forfaitsPourRole(promotions, "directeur");
     expect(offre).toMatchObject({ id: "p", prix: 249, prixAnnuel: 2990, categorie: "promotion", engagementMois: 12 });
   });
+  it("expose les plafonds enfants / crèches et l'engagement minimum", () => {
+    const rowsPlafonnees = [
+      { _id: "pack", nom: "Pack 50 crèches", roleCible: "directeur", prixMensuel: 599, maxEnfants: 1200, maxEtablissements: 50, engagementMinMois: 12, actif: true },
+      { _id: "sans", nom: "Sans plafond", roleCible: "directeur", prixMensuel: 0, maxEnfants: 0, maxEtablissements: null, actif: true },
+    ];
+    const offres = forfaitsPourRole(rowsPlafonnees, "directeur");
+    expect(offres[0]).toMatchObject({ maxEnfants: 1200, maxEtablissements: 50, engagementMinMois: 12 });
+    expect(offres[1]?.maxEnfants).toBeUndefined();
+    expect(offres[1]?.maxEtablissements).toBeUndefined();
+  });
 });
