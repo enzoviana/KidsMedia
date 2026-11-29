@@ -57,7 +57,7 @@ export function MedicalExchanges({ enfantId }: { enfantId: string }) {
   const er = useApiOrDemo<unknown>(specs.echangesDocuments, store.echanges.filter((n) => n.enfantId === enfantId), vars);
   const dr = useApiOrDemo<unknown>(specs.enfantDocs, demoDocuments.filter((d) => d.enfant._id === enfantId), vars);
   const notes = (nr.demo ? store.notes.filter((n) => n.enfantId === enfantId) : toList(nr.data)).filter((n) => canReadNote(role, n.visibilite) && (filter === "toutes" || n.visibilite === filter));
-  const exchanges = (er.demo ? store.echanges.filter((n) => n.enfantId === enfantId) : toList(er.data)).filter((n) => ["admin", "dev", "rsai"].includes(role) || n.destinataire === role || n.expediteurRole === role);
+  const exchanges = (er.demo ? store.echanges.filter((n) => n.enfantId === enfantId) : toList(er.data)).filter((n) => ["admin", "rsai"].includes(role) || n.destinataire === role || n.expediteurRole === role);
   const docs = [...store.documents.filter((d) => d.enfant?._id === enfantId), ...toList(dr.data)];
   const canWrite = role === "medecin" || role === "creche";
   const canExchange = ["medecin", "creche", "parent"].includes(role);

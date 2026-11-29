@@ -22,7 +22,7 @@ export function UploadDocButton({ enfantId, defaultType, onUploaded, label = "DÃ
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const role = roleToKey(getSession()?.user.role) ?? "parent";
-  const spec = ["creche", "rsai", "admin", "dev"].includes(role) ? specs.uploadDirect : specs.depotMedical;
+  const spec = ["creche", "rsai", "admin"].includes(role) ? specs.uploadDirect : specs.depotMedical;
   const childrenSpec = role === "parent" ? specs.parentEnfants : specs.enfants;
   const childrenR = useApiOrDemo<unknown>(childrenSpec, demoEnfants, undefined, { fallbackToDemo: !!getSession()?.demo });
   const children = toList(childrenR.data);
@@ -31,7 +31,7 @@ export function UploadDocButton({ enfantId, defaultType, onUploaded, label = "DÃ
     ? (dynamicTypes.length ? dynamicTypes : ["Autre"])
     : [...documentsLibres];
   if (defaultType && !typeOptions.includes(defaultType)) typeOptions.unshift(defaultType);
-  const childRequired = ["medecin", "parent", "admin", "dev"].includes(role);
+  const childRequired = ["medecin", "parent", "admin"].includes(role);
   const qc = useQueryClient();
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

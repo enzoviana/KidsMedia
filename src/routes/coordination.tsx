@@ -28,7 +28,7 @@ export const Route = createFileRoute("/coordination")({
 
 function Page() {
   const role = roleToKey(getSession()?.user.role) ?? "parent";
-  const admin = role === "admin" || role === "dev";
+  const admin = role === "admin";
   const store = useCoordination();
   const qc = useQueryClient();
   const [assign, setAssign] = useState(false);
@@ -58,7 +58,7 @@ function Page() {
     { name: "dateDebut", label: "À partir du", type: "date", required: true }, { name: "dateFin", label: "Jusqu'au", type: "date" },
     { name: "statut", label: "Statut de la mission", type: "select", options: ["active", "terminee", "revoquee"] },
   ];
-  if (!["admin", "dev", "creche", "rsai"].includes(role)) return <DashboardShell title="Coordination"><Empty text="Cet espace est réservé aux crèches, RSAI et administrateurs." /></DashboardShell>;
+  if (!["admin", "creche", "rsai"].includes(role)) return <DashboardShell title="Coordination"><Empty text="Cet espace est réservé aux crèches, RSAI et administrateurs." /></DashboardShell>;
   return <DashboardShell title={admin ? "Supervision & coordination" : "Coordination RSAI"} actions={<div className="flex flex-wrap gap-2">{admin && <Button onClick={() => { setProcessing(null); setEditing(null); setAssign(true); }}><Plus className="mr-1 h-4 w-4" />Affecter une RSAI</Button>}{role === "creche" && <Button onClick={() => setRequest(true)}>Demander une RSAI</Button>}</div>}>
     <div className="grid gap-4 lg:grid-cols-2">
       <Panel className="lg:col-span-2" title={`Affectations ${annee} (${assignments.length})`} icon={MapPinned} spec={specs.affectationsToutes} demo={ar.demo} reason={ar.reason}>

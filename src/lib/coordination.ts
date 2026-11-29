@@ -19,7 +19,7 @@ export function documentEtat(doc: { dateValidite?: string; statut?: string }, no
   return days < 0 ? "expire" : days <= 30 ? "expiration_proche" : "valide";
 }
 export function canReadNote(role: RoleKey, visibility: string) {
-  return visibility === "publique" || ["creche", "rsai", "medecin", "admin", "dev"].includes(role);
+  return visibility === "publique" || ["creche", "rsai", "medecin", "admin"].includes(role);
 }
 export function validRating(note: number) { return Number.isInteger(note) && note >= 1 && note <= 5; }
 export function validSchedule(debut: string, fin: string, jours: number[]) {

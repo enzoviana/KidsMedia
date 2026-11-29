@@ -87,7 +87,7 @@ export function LiaisonPanel({ enfantId, code: initialCode, prenom, liens: initi
   const role = roleToKey(getSession()?.user.role);
   // Seule la crèche (ou l'administration) partage un dossier : un parent ne
   // peut pas inviter une autre personne sur le dossier de son enfant.
-  const canManage = role === "creche" || role === "admin" || role === "dev";
+  const canManage = role === "creche" || role === "admin";
   useEffect(() => { setCode(initialCode ?? ""); }, [initialCode, prenom]);
   useEffect(() => { setLiens(initialLiens); }, [initialLiens.length]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {

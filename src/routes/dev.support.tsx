@@ -85,6 +85,7 @@ function Page() {
   const qc = useQueryClient();
   return (
     <ListPage
+      role="dev"
       crud={crud}
       title="Support"
       spec={specs.devTickets}

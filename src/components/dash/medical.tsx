@@ -205,7 +205,7 @@ export function SosHistorique({ enfantId }: { enfantId: string }) {
   const r = useApiOrDemo<unknown>(specs.sosEnfant, demoSosList, { enfantId });
   const qc = useQueryClient();
   const role = roleToKey(getSession()?.user?.role);
-  const outilTemps = role === "admin" || role === "dev";
+  const outilTemps = role === "admin";
   const list = toList(r.data);
   async function simuler(id: string, body: Record<string, unknown>, message: string) {
     try {

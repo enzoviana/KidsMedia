@@ -38,7 +38,7 @@ function Page() {
   const downloadAll = () => emailTemplates.forEach((e, i) => setTimeout(() => download(`${e.id}.html`, e.html), i * 250));
 
   return (
-    <DashboardShell title="Templates d'e-mails" actions={<Button variant="outline" onClick={downloadAll}><Download className="mr-1 h-4 w-4" />Tout télécharger ({emailTemplates.length})</Button>}>
+    <DashboardShell role="dev" title="Templates d'e-mails" actions={<Button variant="outline" onClick={downloadAll}><Download className="mr-1 h-4 w-4" />Tout télécharger ({emailTemplates.length})</Button>}>
       <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
         <Panel title="Templates" icon={Mail}>
           <div className="space-y-4">

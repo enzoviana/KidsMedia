@@ -26,5 +26,5 @@ const crud: Crud = {"entity": "une erreur", "base": "/developer/errors", "noCrea
 
 function Page() {
   void Link; void EnfantLink; void Pill; void fullName; void fmtDate;
-  return <ListPage crud={crud} title="Erreurs" spec={specs.devErrors} demo={demo} cols={cols} icon={Bug} />;
+  return <ListPage role="dev" crud={crud} title="Erreurs" spec={specs.devErrors} demo={demo} cols={cols} icon={Bug} />;
 }

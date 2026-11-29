@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import type { LucideIcon } from "lucide-react";
 import { ListChecks, LogOut, Search, ChevronsUpDown } from "lucide-react";
@@ -13,6 +13,7 @@ import { SecurityBlockedScreen } from "./security-blocked";
 import { missingSpecs } from "@/lib/specs";
 import { TicketButton, UserAvatar, useSessionUser } from "./beta";
 import { InstallQrButton } from "@/components/pwa/install";
+import { estEspaceDev } from "@/lib/roles";
 
 export const roleLabels: Record<RoleKey, string> = { creche: "Crèche", rsai: "RSAI", medecin: "Médecin", directeur: "Direction territoriale", admin: "Administration", dev: "Développeur", parent: "Parent" };
 export const roleHome: Record<RoleKey, "/creche" | "/rsai" | "/medecin" | "/directeur" | "/admin" | "/dev" | "/parent"> = { parent: "/parent", creche: "/creche", rsai: "/rsai", medecin: "/medecin", directeur: "/directeur", admin: "/admin", dev: "/dev" };
@@ -92,6 +93,7 @@ function NavSidebar({ role, session }: { role: RoleKey; session: Session }) {
 export function DashboardShell({ role: forced, title, actions, children }: { role?: RoleKey | undefined; title: string; groups?: NavGroup[]; actions?: ReactNode; children: ReactNode }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [session, setS] = useState<Session | null>(null);
   const liveUser = useSessionUser();
   const [block, setBlock] = useState<SecurityBlock | null>(null);
@@ -105,13 +107,16 @@ export function DashboardShell({ role: forced, title, actions, children }: { rol
     const s = getSession();
     if (!s) { navigate({ to: "/connexion", replace: true }); return; }
     const own = roleToKey(s.user.role);
-    // Le rôle réel de la session doit correspondre à l'espace demandé. Seul le compte
-    // développeur (suprême) peut ouvrir les pages d'administration. Le mode démo est
-    // soumis à la même règle pour ne pas laisser croire à un accès inter-espaces.
-    const autorise = own === forced || (own === "dev" && forced === "admin");
-    if (forced && !autorise) { navigate({ to: own ? roleHome[own] : "/connexion", replace: true }); return; }
+    // Le développeur est un rôle strictement technique : toute page métier
+    // (dossiers enfants, vaccinations, utilisateurs, abonnements…) le renvoie
+    // vers sa console, même par URL directe.
+    if (own === "dev" && !estEspaceDev(pathname)) { navigate({ to: "/dev", replace: true }); return; }
+    // Le rôle réel de la session doit correspondre à l'espace demandé. Un
+    // développeur ne doit jamais ouvrir une page d'administration : cela
+    // changerait le thème, le menu et les droits affichés.
+    if (forced && own !== forced) { navigate({ to: own ? roleHome[own] : "/connexion", replace: true }); return; }
     setS(s);
-  }, [forced, navigate]);
+  }, [forced, navigate, pathname]);
 
   const role: RoleKey = forced ?? roleToKey(session?.user.role) ?? "admin";
   if (!session) return <div data-theme={role} className="min-h-screen bg-background" />;

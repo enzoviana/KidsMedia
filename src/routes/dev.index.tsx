@@ -65,7 +65,7 @@ const prio = (p?: string): "default" | "success" | "warning" | "danger" => (p ==
 
 function Dev() {
   return (
-    <DashboardShell role="dev" title="Console développeur" groups={nav} actions={<div className="flex flex-wrap gap-2"><Button variant="outline" asChild><Link to="/dev/rgpd"><Database className="h-4 w-4" />Registre RGPD</Link></Button><Button asChild><Link to="/dev/performance"><Gauge className="h-4 w-4" />Performance</Link></Button></div>}>
+    <DashboardShell role="dev" title="Console développeur" groups={nav} actions={<div className="flex flex-wrap gap-2"><Button asChild><Link to="/dev/performance"><Gauge className="h-4 w-4" />Performance</Link></Button></div>}>
       <div id="top" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Requêtes / min" icon={Gauge} spec={specs.devMetrics} demoData={demoMetrics} pick={(d) => fmtMetric(normalizeDevMetrics(d).requestsPerMinute, "", 1)} trend={{ value: "+8 %" }} />
         <StatCard label="Latence moyenne" icon={Cpu} spec={specs.devMetrics} demoData={demoMetrics} pick={(d) => fmtMetric(normalizeDevMetrics(d).avgResponseTime, "ms")} />

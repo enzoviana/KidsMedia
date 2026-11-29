@@ -12,7 +12,7 @@ import { specs } from "@/lib/specs";
 import { apiFetch, getSession, API_BASE } from "@/lib/api";
 import { demoConsentements } from "@/lib/demo-medical";
 
-export const Route = createFileRoute("/dev/rgpd")({
+export const Route = createFileRoute("/admin/rgpd")({
   head: () => ({
     meta: [
       { title: "Registre RGPD — Kids'Med IA" },
@@ -77,7 +77,7 @@ function Page() {
   }
 
   return (
-    <DashboardShell title="Registre RGPD" actions={<Button onClick={() => window.print()} variant="outline"><ScrollText className="mr-1 h-4 w-4" />Imprimer / PDF</Button>}>
+    <DashboardShell role="admin" title="Registre RGPD" actions={<Button onClick={() => window.print()} variant="outline"><ScrollText className="mr-1 h-4 w-4" />Imprimer / PDF</Button>}>
       <Panel title="Exports pour un contrôle" icon={Download} actions={<DemoBadge spec={specs.rgpdExport} reason="Route manquante dans l'API" />}>
         <div className="mb-4 flex flex-wrap items-end gap-3">
           <div><Label htmlFor="du">Du</Label><Input id="du" type="date" value={du} onChange={(e) => setDu(e.target.value)} /></div>

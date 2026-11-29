@@ -81,8 +81,7 @@ const cols: Col[] = [
 ];
 
 function Page() {
-  const dev = roleToKey(getSession()?.user.role) === "dev";
-  const roles = ["creche", "rsai", "directeur", "medecin", "parent", "admin", ...(dev ? ["developpeur"] : [])];
+  const roles = ["creche", "rsai", "directeur", "medecin", "parent", "admin"];
   const crud: Crud = { entity: "un utilisateur", base: "/users",
     afterCreate: (res: any) => {
       if (res?.demo) return;
@@ -121,6 +120,6 @@ function Page() {
   // Le détail d'une RSAI ne doit plus exposer l'adresse exacte, la région, le
   // secteur ni les créneaux habituels.
   const rsaiHidden = ["adresse", "codePostal", "ville", "latitude", "longitude", "region", "secteur", "disponibilites"];
-  return <ListPage role="admin" crud={crud} title={dev ? "Utilisateurs — accès complet" : "Utilisateurs"} spec={specs.users} demo={demo} cols={cols} icon={UserCog}
+  return <ListPage role="admin" crud={crud} title="Utilisateurs" spec={specs.users} demo={demo} cols={cols} icon={UserCog}
     renderView={(row, close) => <ViewDialog row={row} onOpenChange={(o) => { if (!o) close(); }} title="Détail — un utilisateur" hiddenKeys={row?.role === "rsai" ? rsaiHidden : []} />} />;
 }

@@ -56,6 +56,7 @@ import { Route as AdminGroupesRouteImport } from './routes/admin.groupes'
 import { Route as AdminLiaisonsRouteImport } from './routes/admin.liaisons'
 import { Route as AdminLogsRouteImport } from './routes/admin.logs'
 import { Route as AdminPromotionsRouteImport } from './routes/admin.promotions'
+import { Route as AdminRgpdRouteImport } from './routes/admin.rgpd'
 import { Route as AdminSecuriteRouteImport } from './routes/admin.securite'
 import { Route as AdminTarifsRouteImport } from './routes/admin.tarifs'
 import { Route as AdminUtilisateursRouteImport } from './routes/admin.utilisateurs'
@@ -67,7 +68,6 @@ import { Route as DevEmailsRouteImport } from './routes/dev.emails'
 import { Route as DevEndpointsRouteImport } from './routes/dev.endpoints'
 import { Route as DevErreursRouteImport } from './routes/dev.erreurs'
 import { Route as DevPerformanceRouteImport } from './routes/dev.performance'
-import { Route as DevRgpdRouteImport } from './routes/dev.rgpd'
 import { Route as DevSupportRouteImport } from './routes/dev.support'
 import { Route as EnfantsIndexRouteImport } from './routes/enfants.index'
 import { Route as EnfantsEnfantIdRouteImport } from './routes/enfants.$enfantId'
@@ -313,6 +313,11 @@ const AdminPromotionsRoute = AdminPromotionsRouteImport.update({
   path: '/admin/promotions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRgpdRoute = AdminRgpdRouteImport.update({
+  id: '/admin/rgpd',
+  path: '/admin/rgpd',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminSecuriteRoute = AdminSecuriteRouteImport.update({
   id: '/admin/securite',
   path: '/admin/securite',
@@ -366,11 +371,6 @@ const DevErreursRoute = DevErreursRouteImport.update({
 const DevPerformanceRoute = DevPerformanceRouteImport.update({
   id: '/dev/performance',
   path: '/dev/performance',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DevRgpdRoute = DevRgpdRouteImport.update({
-  id: '/dev/rgpd',
-  path: '/dev/rgpd',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevSupportRoute = DevSupportRouteImport.update({
@@ -467,6 +467,7 @@ export interface FileRoutesByFullPath {
   '/admin/liaisons': typeof AdminLiaisonsRoute
   '/admin/logs': typeof AdminLogsRoute
   '/admin/promotions': typeof AdminPromotionsRoute
+  '/admin/rgpd': typeof AdminRgpdRoute
   '/admin/securite': typeof AdminSecuriteRoute
   '/admin/tarifs': typeof AdminTarifsRoute
   '/admin/utilisateurs': typeof AdminUtilisateursRoute
@@ -477,7 +478,6 @@ export interface FileRoutesByFullPath {
   '/dev/endpoints': typeof DevEndpointsRoute
   '/dev/erreurs': typeof DevErreursRoute
   '/dev/performance': typeof DevPerformanceRoute
-  '/dev/rgpd': typeof DevRgpdRoute
   '/dev/support': typeof DevSupportRoute
   '/enfants/$enfantId': typeof EnfantsEnfantIdRoute
   '/enfants/nouveau': typeof EnfantsNouveauRoute
@@ -537,6 +537,7 @@ export interface FileRoutesByTo {
   '/admin/liaisons': typeof AdminLiaisonsRoute
   '/admin/logs': typeof AdminLogsRoute
   '/admin/promotions': typeof AdminPromotionsRoute
+  '/admin/rgpd': typeof AdminRgpdRoute
   '/admin/securite': typeof AdminSecuriteRoute
   '/admin/tarifs': typeof AdminTarifsRoute
   '/admin/utilisateurs': typeof AdminUtilisateursRoute
@@ -547,7 +548,6 @@ export interface FileRoutesByTo {
   '/dev/endpoints': typeof DevEndpointsRoute
   '/dev/erreurs': typeof DevErreursRoute
   '/dev/performance': typeof DevPerformanceRoute
-  '/dev/rgpd': typeof DevRgpdRoute
   '/dev/support': typeof DevSupportRoute
   '/enfants/$enfantId': typeof EnfantsEnfantIdRoute
   '/enfants/nouveau': typeof EnfantsNouveauRoute
@@ -608,6 +608,7 @@ export interface FileRoutesById {
   '/admin/liaisons': typeof AdminLiaisonsRoute
   '/admin/logs': typeof AdminLogsRoute
   '/admin/promotions': typeof AdminPromotionsRoute
+  '/admin/rgpd': typeof AdminRgpdRoute
   '/admin/securite': typeof AdminSecuriteRoute
   '/admin/tarifs': typeof AdminTarifsRoute
   '/admin/utilisateurs': typeof AdminUtilisateursRoute
@@ -618,7 +619,6 @@ export interface FileRoutesById {
   '/dev/endpoints': typeof DevEndpointsRoute
   '/dev/erreurs': typeof DevErreursRoute
   '/dev/performance': typeof DevPerformanceRoute
-  '/dev/rgpd': typeof DevRgpdRoute
   '/dev/support': typeof DevSupportRoute
   '/enfants/$enfantId': typeof EnfantsEnfantIdRoute
   '/enfants/nouveau': typeof EnfantsNouveauRoute
@@ -680,6 +680,7 @@ export interface FileRouteTypes {
     | '/admin/liaisons'
     | '/admin/logs'
     | '/admin/promotions'
+    | '/admin/rgpd'
     | '/admin/securite'
     | '/admin/tarifs'
     | '/admin/utilisateurs'
@@ -690,7 +691,6 @@ export interface FileRouteTypes {
     | '/dev/endpoints'
     | '/dev/erreurs'
     | '/dev/performance'
-    | '/dev/rgpd'
     | '/dev/support'
     | '/enfants/$enfantId'
     | '/enfants/nouveau'
@@ -750,6 +750,7 @@ export interface FileRouteTypes {
     | '/admin/liaisons'
     | '/admin/logs'
     | '/admin/promotions'
+    | '/admin/rgpd'
     | '/admin/securite'
     | '/admin/tarifs'
     | '/admin/utilisateurs'
@@ -760,7 +761,6 @@ export interface FileRouteTypes {
     | '/dev/endpoints'
     | '/dev/erreurs'
     | '/dev/performance'
-    | '/dev/rgpd'
     | '/dev/support'
     | '/enfants/$enfantId'
     | '/enfants/nouveau'
@@ -820,6 +820,7 @@ export interface FileRouteTypes {
     | '/admin/liaisons'
     | '/admin/logs'
     | '/admin/promotions'
+    | '/admin/rgpd'
     | '/admin/securite'
     | '/admin/tarifs'
     | '/admin/utilisateurs'
@@ -830,7 +831,6 @@ export interface FileRouteTypes {
     | '/dev/endpoints'
     | '/dev/erreurs'
     | '/dev/performance'
-    | '/dev/rgpd'
     | '/dev/support'
     | '/enfants/$enfantId'
     | '/enfants/nouveau'
@@ -891,6 +891,7 @@ export interface RootRouteChildren {
   AdminLiaisonsRoute: typeof AdminLiaisonsRoute
   AdminLogsRoute: typeof AdminLogsRoute
   AdminPromotionsRoute: typeof AdminPromotionsRoute
+  AdminRgpdRoute: typeof AdminRgpdRoute
   AdminSecuriteRoute: typeof AdminSecuriteRoute
   AdminTarifsRoute: typeof AdminTarifsRoute
   AdminUtilisateursRoute: typeof AdminUtilisateursRoute
@@ -901,7 +902,6 @@ export interface RootRouteChildren {
   DevEndpointsRoute: typeof DevEndpointsRoute
   DevErreursRoute: typeof DevErreursRoute
   DevPerformanceRoute: typeof DevPerformanceRoute
-  DevRgpdRoute: typeof DevRgpdRoute
   DevSupportRoute: typeof DevSupportRoute
   EnfantsEnfantIdRoute: typeof EnfantsEnfantIdRoute
   EnfantsNouveauRoute: typeof EnfantsNouveauRoute
@@ -1246,6 +1246,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPromotionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/rgpd': {
+      id: '/admin/rgpd'
+      path: '/admin/rgpd'
+      fullPath: '/admin/rgpd'
+      preLoaderRoute: typeof AdminRgpdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/securite': {
       id: '/admin/securite'
       path: '/admin/securite'
@@ -1321,13 +1328,6 @@ declare module '@tanstack/react-router' {
       path: '/dev/performance'
       fullPath: '/dev/performance'
       preLoaderRoute: typeof DevPerformanceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dev/rgpd': {
-      id: '/dev/rgpd'
-      path: '/dev/rgpd'
-      fullPath: '/dev/rgpd'
-      preLoaderRoute: typeof DevRgpdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/support': {
@@ -1443,6 +1443,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLiaisonsRoute: AdminLiaisonsRoute,
   AdminLogsRoute: AdminLogsRoute,
   AdminPromotionsRoute: AdminPromotionsRoute,
+  AdminRgpdRoute: AdminRgpdRoute,
   AdminSecuriteRoute: AdminSecuriteRoute,
   AdminTarifsRoute: AdminTarifsRoute,
   AdminUtilisateursRoute: AdminUtilisateursRoute,
@@ -1453,7 +1454,6 @@ const rootRouteChildren: RootRouteChildren = {
   DevEndpointsRoute: DevEndpointsRoute,
   DevErreursRoute: DevErreursRoute,
   DevPerformanceRoute: DevPerformanceRoute,
-  DevRgpdRoute: DevRgpdRoute,
   DevSupportRoute: DevSupportRoute,
   EnfantsEnfantIdRoute: EnfantsEnfantIdRoute,
   EnfantsNouveauRoute: EnfantsNouveauRoute,

@@ -23,5 +23,5 @@ const cols: Col[] = [{label:"Méthode",render:(r)=><Pill>{r.method}</Pill>},{lab
 
 function Page() {
   void Link; void Pill; void fullName; void fmtDate;
-  return <ListPage title="Endpoints" spec={specs.devEndpoints} demo={demo} cols={cols} icon={Network} />;
+  return <ListPage role="dev" title="Endpoints" spec={specs.devEndpoints} demo={demo} cols={cols} icon={Network} />;
 }

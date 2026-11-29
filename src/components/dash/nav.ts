@@ -101,6 +101,7 @@ export const roleNav: Record<RoleKey, NavLinkGroup[]> = {
       { label: "Tarifs", icon: Tag, to: "/admin/tarifs" },
       { label: "Promotions", icon: Percent, to: "/admin/promotions" },
       { label: "Journaux", icon: ShieldAlert, to: "/admin/logs" },
+      { label: "Registre RGPD", icon: FileLock2, to: "/admin/rgpd" },
       { label: "Sécurité d'accès", icon: Lock, to: "/admin/securite" },
       { label: "Messages du site", icon: Mail, to: "/admin/contacts" },
     ]},
@@ -118,22 +119,17 @@ export const roleNav: Record<RoleKey, NavLinkGroup[]> = {
   dev: [
     { label: "Console", items: [
       { label: "Tableau de bord", icon: LayoutDashboard, to: "/dev" },
-      { label: "Utilisateurs", icon: UserCog, to: "/admin/utilisateurs" },
-      { label: "Vaccins obligatoires", icon: Syringe, to: "/admin/vaccins" },
-      { label: "Groupes territoriaux", icon: Network, to: "/admin/groupes" },
-      { label: "Messages du site", icon: Mail, to: "/admin/contacts" },
       { label: "Clés API & messages", icon: Lock, to: "/dev/configuration" },
-      { label: "Supervision & RSAI", icon: MapPinned, to: "/coordination" },
       { label: "Performance", icon: Gauge, to: "/dev/performance" },
       { label: "Erreurs", icon: Bug, to: "/dev/erreurs" },
       { label: "Support", icon: LifeBuoy, to: "/dev/support" },
       { label: "Base de données", icon: Database, to: "/dev/base-de-donnees" },
       { label: "Endpoints", icon: Network, to: "/dev/endpoints" },
-      { label: "Journaux", icon: ShieldAlert, to: "/admin/logs" },
-      { label: "Registre RGPD", icon: FileLock2, to: "/dev/rgpd" },
       { label: "Migrations BDD", icon: DatabaseZap, to: "/migrations" },
       { label: "Templates e-mails", icon: MailOpen, to: "/dev/emails" },
     ]},
+    // Aucun accès métier : ni utilisateurs, ni vaccinations, ni groupes,
+    // ni abonnements, ni journaux de dossiers.
     { label: "Communication", items: [{ label: "Notifications", icon: Bell, to: "/notifications" }] },
   ],
 };
