@@ -32,12 +32,13 @@ export function DeclarerEnfantButton({ onCreated }: { onCreated?: () => void }) 
         fields={[
           { name: "prenom", label: "Prénom", required: true }, { name: "nom", label: "Nom", required: true },
           { name: "dateNaissance", label: "Date de naissance", type: "date", required: true },
+          { name: "etablissementId", label: "Crèche (facultatif)", lookup: "etablissement" },
           { name: "allergies", label: "Allergies (séparées par des virgules)" },
         ]} submitLabel="Créer le dossier"
         onSubmit={async (v) => {
           try {
             const allergies = String(v.allergies ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-            const r = await send("POST", "/enfants", { prenom: v.prenom, nom: v.nom, dateNaissance: v.dateNaissance, allergies });
+            const r = await send("POST", "/enfants", { prenom: v.prenom, nom: v.nom, dateNaissance: v.dateNaissance, etablissementId: v.etablissementId || undefined, allergies });
             toast.success(r.demo ? "Enfant déclaré (mode démo)" : "Dossier de l'enfant créé"); onCreated?.();
           } catch (e) { toast.error((e as Error).message); throw e; }
         }} />

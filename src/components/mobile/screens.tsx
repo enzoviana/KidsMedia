@@ -39,7 +39,10 @@ const idOf = (e: any) => String(e.id ?? e._id);
 /* ======================= PARENT ======================= */
 export function ParentHome({ open, go }: { open: (id: string) => void; go: (t: string) => void }) {
   const { list } = useEnfants("parent");
-  const e = list[0];
+  // Un parent peut avoir plusieurs enfants : le premier ne doit pas masquer
+  // les autres dans l'application mobile / PWA.
+  const [enfantId, setEnfantId] = useState("");
+  const e = list.find((x) => idOf(x) === enfantId) ?? list[0];
   const d = useApiOrDemo<any>(specs.diagEnfants, mDiagnostics);
   const n = useApiOrDemo<any>(specs.notifs, mNotifs);
   const last = toList(d.data)[0];
@@ -51,6 +54,25 @@ export function ParentHome({ open, go }: { open: (id: string) => void; go: (t: s
   if (!e) return <div className="space-y-2.5 px-4 pt-4"><Empty>Aucun enfant rattaché. Déclarez votre enfant ou demandez le code de liaison à la crèche.</Empty>{declBtn}{decl && <DeclarerSheet onClose={() => setDecl(false)} />}</div>;
   return (
     <div className="space-y-2.5 px-4 pt-4">
+      {list.length > 1 && (
+        <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Choisir un enfant">
+          {list.map((x) => {
+            const active = idOf(x) === idOf(e);
+            return (
+              <button
+                key={idOf(x)}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setEnfantId(idOf(x))}
+                className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold ${active ? "bg-mobile-blue text-on-vivid" : "border bg-card text-muted-foreground"}`}
+              >
+                {x.prenom}
+              </button>
+            );
+          })}
+        </div>
+      )}
       <button className="block w-full text-left" onClick={() => open(idOf(e))}><ChildHero e={e} extra={<span className="rounded-full bg-shade/35 px-3 py-1.5 backdrop-blur">{e.etablissement?.nom ?? ""}</span>} /></button>
       <div className="grid grid-cols-3 gap-2">
         <Quick icon={QrCode} tone="blue" label="Carte QR" onClick={() => setQr(true)} /><Quick icon={Activity} tone="pink" label="Diagnostic IA" onClick={() => go("diagnostic")} /><Quick icon={Calendar} tone="green" label="Absence" onClick={() => setAbs(true)} />
@@ -592,18 +614,27 @@ function mapDemoId(id: string, list: any[]) {
 function DeclarerSheet({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
   const [f, setF] = useState({ prenom: "", nom: "", dateNaissance: "", allergies: "" });
+  const [etablissementId, setEtablissementId] = useState("");
   const [busy, setBusy] = useState(false);
+  const etabsR = useApiOrDemo<any>(specs.etabs, []);
+  const etabs = toList(etabsR.data);
   return (
     <Sheet title="Déclarer un enfant" sub="Création du dossier santé" onClose={onClose}>
       <div className="space-y-2">
         <div className="grid grid-cols-2 gap-2"><input className={inputCls} placeholder="Prénom" value={f.prenom} onChange={(x) => setF({ ...f, prenom: x.target.value })} /><input className={inputCls} placeholder="Nom" value={f.nom} onChange={(x) => setF({ ...f, nom: x.target.value })} /></div>
         <label className="block text-[13px] text-muted-foreground">Date de naissance<input type="date" className={`${inputCls} mt-1`} value={f.dateNaissance} onChange={(x) => setF({ ...f, dateNaissance: x.target.value })} /></label>
+        <label className="block text-[13px] text-muted-foreground">Crèche (facultatif)
+          <select className={`${inputCls} mt-1`} value={etablissementId} onChange={(x) => setEtablissementId(x.target.value)}>
+            <option value="">— Sélectionner si vous connaissez la crèche —</option>
+            {etabs.map((etab) => <option key={idOf(etab)} value={idOf(etab)}>{etab.nom}{etab.ville ? ` · ${etab.ville}` : ""}</option>)}
+          </select>
+        </label>
         <input className={inputCls} placeholder="Allergies (séparées par des virgules)" value={f.allergies} onChange={(x) => setF({ ...f, allergies: x.target.value })} />
         <PrimaryBtn disabled={busy} onClick={async () => {
           if (!f.prenom.trim() || !f.nom.trim() || !f.dateNaissance) { toast.error("Prénom, nom et date de naissance requis."); return; }
           setBusy(true);
           try {
-            const r = await send("POST", "/enfants", { ...f, allergies: f.allergies.split(",").map((a) => a.trim()).filter(Boolean) });
+            const r = await send("POST", "/enfants", { ...f, etablissementId: etablissementId || undefined, allergies: f.allergies.split(",").map((a) => a.trim()).filter(Boolean) });
             toast.success(`Dossier créé${r.demo ? " (démo)" : ""}`); await qc.invalidateQueries(); onClose();
           } catch (x) { toast.error((x as Error).message); } finally { setBusy(false); }
         }}><Plus className="h-5 w-5" />{busy ? "Création…" : "Créer le dossier"}</PrimaryBtn>

@@ -82,7 +82,7 @@ function List({ rows, who, onRead, onReply }: {
               <div className="mt-2 rounded-lg bg-muted p-3 text-sm">
                 <p className="whitespace-pre-wrap">{m.contenu ?? m.message}</p>
                 {enfant && <p className="mt-2 text-xs text-muted-foreground">Enfant concerné : <EnfantLink e={enfant} /></p>}
-                {onReply && who === "expediteur" && (
+                {onReply && (
                   <div className="mt-3 flex justify-end">
                     <Button size="sm" onClick={() => onReply(m)}><Reply className="mr-1 h-4 w-4" />Répondre</Button>
                   </div>
@@ -134,8 +134,11 @@ function Messagerie() {
     setCompose(true);
   }
 
+  // On répond à l'autre partie : l'expéditeur pour un message reçu, le
+  // destinataire pour un message envoyé (suivi d'une conversation).
+  const interlocuteur = replyTo ? (replyTo.expediteur ?? replyTo.destinataire ?? null) : null;
   const initial = replyTo ? {
-    destinataireId: replyTo.expediteur?.id ?? replyTo.expediteur?._id ?? replyTo.expediteurId ?? "",
+    destinataireId: interlocuteur?.id ?? interlocuteur?._id ?? replyTo.destinataireId ?? replyTo.expediteurId ?? "",
     sujet: /^re\s*:/i.test(replyTo.sujet ?? "") ? replyTo.sujet : `Re: ${replyTo.sujet ?? ""}`,
     enfantId: replyTo.enfant?.id ?? replyTo.enfant?._id ?? replyTo.enfantId ?? "",
   } : undefined;
@@ -154,7 +157,7 @@ function Messagerie() {
         </DataPanel>
       ) : (
         <DataPanel title="Messages envoyés" icon={Send} spec={specs.messagesEnvoyes} demoData={demoEnvoyes}>
-          {(d) => <List rows={toList(d)} who="destinataire" />}
+          {(d) => <List rows={toList(d)} who="destinataire" onReply={reply} />}
         </DataPanel>
       )}
       <FormDialog

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Baby, Pill as PillIcon, ScrollText, BrainCircuit, NotebookPen, FileText, QrCode, Printer } from "lucide-react";
+import { ArrowLeft, Baby, Pill as PillIcon, ScrollText, BrainCircuit, NotebookPen, FileText, QrCode, Printer, CalendarX } from "lucide-react";
 import { DashboardShell } from "@/components/dash/shell";
 import { EnfantPhoto } from "@/components/dash/enfant-photo";
 import { DataPanel, Pill, Empty, fullName, fmtDate } from "@/components/dash/widgets";
@@ -36,6 +36,7 @@ const demoMedic = [{ nom: "Doliprane 2,4 %", posologie: "5 ml si fièvre", actif
 const demoOrdo = [{ medicaments: [{ nom: "Doliprane" }], dateDebut: "2026-09-01", dateFin: "2027-03-01", medecin: { prenom: "Dr", nom: "Moreau" } }];
 const demoDiag = [{ symptomes: ["fièvre", "toux"], resultat: "Rhinopharyngite probable", confiance: 0.82, createdAt: "2026-10-03" }];
 const demoTrans = [{ type: "repas", contenu: "A bien mangé.", createdAt: new Date().toISOString() }, { type: "sante", contenu: "37,9 °C, parents prévenus.", createdAt: new Date().toISOString() }];
+const demoPresences = [{ _id: "demo-presence-1", date: new Date().toISOString(), present: false, motif: "Rendez-vous médical", auteur: { prenom: "Claire", nom: "Martin", role: "parent" } }];
 const demoDocs = [{ type: "PAI", statut: "valide" }, { type: "Carnet de vaccination", statut: "en_attente" }];
 const demoDossier = docsInscription.map((type, i) => ({ _id: `demo-oblig-${i}`, type, description: "", validiteMois: 12 }));
 const normType = (s: unknown) => String(s ?? "").trim().toLowerCase();
@@ -77,6 +78,7 @@ function EnfantPage() {
   const dossierR = useApiOrDemo<unknown>(specs.docsObligEnfant, demoDossier, v, { fallbackToDemo: !!getSession()?.demo });
   const requiredTypes = toList(dossierR.data).map((r) => String(r.type ?? "").trim()).filter(Boolean);
   const docsR = useApiOrDemo<unknown>(specs.enfantDocs, demoDocs, v);
+  const presencesR = useApiOrDemo<unknown>(specs.enfantPresences, demoPresences, v);
   const [extraDocs, setExtraDocs] = useState<any[]>([]);
   const store = useCoordination();
   const allDocs = [...store.documents.filter((d) => d.enfant?._id === enfantId), ...extraDocs, ...toList(docsR.data)].filter((d, i, a) => !d._id || a.findIndex((x) => x._id === d._id) === i);
@@ -117,6 +119,21 @@ function EnfantPage() {
           </DataPanel>
           <DataPanel title="Transmissions" icon={NotebookPen} spec={specs.enfantTrans} demoData={demoTrans} vars={v}>
             {(d) => toList(d).length ? toList(d).map((t, i) => <Row key={i} k={t.type} v={t.contenu ?? t.message} />) : <Empty />}
+          </DataPanel>
+          <DataPanel title="Absences & présences" icon={CalendarX} spec={specs.enfantPresences} demoData={demoPresences} vars={v}>
+            {(d) => toList(d).length ? toList(d).map((p, i) => (
+              <Row
+                key={p._id ?? p.id ?? i}
+                k={`${fmtDate(p.date)}${p.dateFin && p.dateFin !== p.date ? ` → ${fmtDate(p.dateFin)}` : ""}`}
+                v={(
+                  <span className="inline-flex flex-wrap items-center justify-end gap-2">
+                    <Pill tone={p.present === false ? "danger" : "success"}>{p.present === false ? "Absent(e)" : "Présent(e)"}</Pill>
+                    {p.motif && <span>{p.motif}</span>}
+                    {p.auteur && <span className="text-xs text-muted-foreground">par {fullName(p.auteur)}</span>}
+                  </span>
+                )}
+              />
+            )) : <Empty text="Aucune absence signalée pour cet enfant." />}
           </DataPanel>
           <Panel title="Documents" icon={FileText} spec={specs.enfantDocs} demo={docsR.demo} reason={docsR.reason}>
             {otherDocs.length ? otherDocs.map((x, i) => {

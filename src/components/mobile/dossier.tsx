@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { AlertCircle, Baby, BadgeCheck, CalendarDays, CheckCircle2, ClipboardList, Droplet, Globe, HeartPulse, Lock, MessageSquare, Moon, Plus, Ruler, ShieldAlert, Thermometer, User, Utensils, Weight } from "lucide-react";
+import { toList } from "@/lib/api";
 import { useApiOrDemo } from "@/lib/use-api";
 import { specs } from "@/lib/specs";
 import { send } from "@/lib/mutate";
@@ -60,6 +61,8 @@ export function ChildHero({ e, extra }: { e: any; extra?: React.ReactNode }) {
 }
 
 function Apercu({ e }: { e: any }) {
+  const presencesR = useApiOrDemo<any>(specs.enfantPresences, [], { enfantId: e.id });
+  const absences = toList(presencesR.data).filter((p: any) => p.present === false).slice(0, 5);
   return (
     <>
       <ChildHero e={e} extra={<span className="flex items-center gap-1 rounded-full bg-shade/35 px-2 py-0.5 backdrop-blur"><Weight className="h-3 w-3" />{e.poids ?? "—"} kg</span>} />
@@ -70,6 +73,18 @@ function Apercu({ e }: { e: any }) {
       <Glass className="!p-3"><p className="text-[13px] font-bold">Allergies</p>
         {(e.allergies ?? []).length === 0 ? <p className="mt-2 text-muted-foreground">Aucune allergie connue.</p> : e.allergies.map((a: any, i: number) => (
           <p key={i} className="mt-2 flex items-center gap-2"><AlertCircle className="h-4 w-4 text-mobile-pink" />{a.nom ?? a}{a.reaction ? ` — ${a.reaction}` : ""}</p>))}</Glass>
+      <Glass className="!p-3">
+        <div className="flex items-center justify-between gap-2"><p className="text-[13px] font-bold">Absences récentes</p><Pill tone={absences.length ? "warn" : "green"}>{absences.length || "Aucune"}</Pill></div>
+        {absences.length === 0 ? <p className="mt-2 text-muted-foreground">Aucune absence signalée pour cet enfant.</p> : absences.map((p: any, i: number) => (
+          <div key={p.id ?? p._id ?? i} className="mt-2 flex items-start gap-2">
+            <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+            <div className="min-w-0">
+              <p className="font-medium">{p.date ? new Date(p.date).toLocaleDateString("fr-FR") : "—"}{p.dateFin ? ` → ${new Date(p.dateFin).toLocaleDateString("fr-FR")}` : ""}</p>
+              <p className="text-[11px] text-muted-foreground">{[p.motif, p.auteur ? `par ${[p.auteur.prenom, p.auteur.nom].filter(Boolean).join(" ")}` : ""].filter(Boolean).join(" · ") || "Absence"}</p>
+            </div>
+          </div>
+        ))}
+      </Glass>
       <Glass className="!p-3"><p className="text-[13px] font-bold">Vaccinations</p>
         {(e.vaccins ?? []).map((v: any, i: number) => (
           <div key={i} className="mt-2 flex items-center gap-2"><CheckCircle2 className={`h-4 w-4 ${v.statut === "rappel" ? "text-warning" : "text-brand-green"}`} /><span className="flex-1">{v.nom ?? v}</span>{v.statut === "rappel" && <Pill tone="warn">Rappel</Pill>}</div>))}</Glass>
