@@ -2,7 +2,7 @@ import { SecurityBlockedScreen } from "./security-blocked";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Syringe, ShieldCheck, Plus, Eye, MapPin, Clock, Lock, FileLock2, Sparkles, Loader2, Siren } from "lucide-react";
+import { Syringe, ShieldCheck, Plus, Eye, MapPin, Clock, Lock, FileLock2, Sparkles, Loader2, Siren, ChevronDown, ChevronUp } from "lucide-react";
 import { toast } from "sonner";
 import { Panel, Pill, Empty, fullName, fmtDate } from "./widgets";
 import { FormDialog } from "./crud";
@@ -168,21 +168,46 @@ const demoAcces = [
   { utilisateur: { prenom: "Dr Paul", nom: "Moreau", role: "medecin" }, action: "modification_dossier", date: new Date(Date.now() - 864e5).toISOString(), adresse_ip: "90.12.4.8", device: "Chrome macOS" },
   { utilisateur: { prenom: "Claire", nom: "Martin", role: "parent" }, action: "consultation_dossier", date: new Date(Date.now() - 2 * 864e5).toISOString(), adresse_ip: "78.1.2.3", device: "iPhone" },
 ];
+const ACCES_PAGE_SIZE = 4;
 export function AccesHistorique({ enfantId }: { enfantId: string }) {
   const r = useApiOrDemo<unknown>(specs.logsEnfant, demoAcces, { enfantId });
   const list = toList(r.data);
+  const [visible, setVisible] = useState(ACCES_PAGE_SIZE);
+  // Un changement de dossier repart de l'affichage compact.
+  useEffect(() => { setVisible(ACCES_PAGE_SIZE); }, [enfantId]);
+  const shown = list.slice(0, visible);
+  const reste = Math.max(0, list.length - visible);
   return (
     <Panel title="Qui a consulté ce dossier" icon={Eye} spec={specs.logsEnfant} demo={r.demo} reason={r.reason}>
       {list.length ? (
-        <ul className="space-y-2 text-sm">
-          {list.map((l, i) => (
-            <li key={i} className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 last:border-0">
-              <span><strong>{fullName(l.utilisateur)}</strong> <span className="text-muted-foreground">({l.utilisateur?.role})</span></span>
-              <Pill tone={l.action === "modification_dossier" ? "warning" : l.action === "acces_refuse" ? "danger" : "default"}>{String(l.action).replace("_", " ")}</Pill>
-              <span className="text-xs text-muted-foreground">{fmtDate(l.date)} · {l.device} · {l.adresse_ip}</span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="space-y-2 text-sm">
+            {shown.map((l, i) => (
+              <li key={i} className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 last:border-0">
+                <span><strong>{fullName(l.utilisateur)}</strong> <span className="text-muted-foreground">({l.utilisateur?.role})</span></span>
+                <Pill tone={l.action === "modification_dossier" ? "warning" : l.action === "acces_refuse" ? "danger" : "default"}>{String(l.action).replace("_", " ")}</Pill>
+                <span className="text-xs text-muted-foreground">{fmtDate(l.date)} · {l.device} · {l.adresse_ip}</span>
+              </li>
+            ))}
+          </ul>
+          {(reste > 0 || visible > ACCES_PAGE_SIZE) && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-muted-foreground">{shown.length} sur {list.length} accès affichés</span>
+              <div className="flex gap-2">
+                {reste > 0 && (
+                  <Button size="sm" variant="outline" onClick={() => setVisible((n) => n + ACCES_PAGE_SIZE)}>
+                    <ChevronDown className="mr-1 h-4 w-4" />Afficher les {Math.min(ACCES_PAGE_SIZE, reste)} suivants
+                  </Button>
+                )}
+                {visible > ACCES_PAGE_SIZE && (
+                  <Button size="sm" variant="ghost" onClick={() => setVisible(ACCES_PAGE_SIZE)}>
+                    <ChevronUp className="mr-1 h-4 w-4" />Réduire
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+        </>
       ) : <Empty />}
     </Panel>
   );
