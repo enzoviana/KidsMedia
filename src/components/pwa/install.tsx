@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { qrDataUrl } from "@/lib/qr";
 import { Download, Share, SquarePlus, Smartphone, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { MobileDownloadButton } from "@/components/pwa/app-download";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 let deferred: BIPEvent | null = null;
@@ -86,33 +85,8 @@ export function MobileInstallPrompt() {
   );
 }
 
-/** Bouton + QR code pour installer depuis un ordinateur. */
+/** Bouton + QR code pour installer depuis un ordinateur.
+ *  Le QR unique est remplacé par un choix Android (APK) / iPhone (TestFlight). */
 export function InstallQrButton({ className, label = "Application mobile" }: { className?: string; label?: string }) {
-  const [open, setOpen] = useState(false);
-  const [qr, setQr] = useState("");
-  const [url, setUrl] = useState("");
-  useEffect(() => {
-    if (!open) return;
-    const u = installUrl();
-    setUrl(u);
-    setQr(qrDataUrl(u, 260));
-  }, [open]);
-  return (
-    <>
-      <Button variant="outline" size="sm" className={className} onClick={() => setOpen(true)}><Smartphone className="mr-1 h-4 w-4" />{label}</Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-sm text-center">
-          <DialogHeader>
-            <DialogTitle className="text-center">Installer sur votre téléphone</DialogTitle>
-            <DialogDescription className="text-center">Scannez ce code avec l'appareil photo, puis ajoutez l'application à l'écran d'accueil.</DialogDescription>
-          </DialogHeader>
-          <div className="mx-auto rounded-3xl border bg-card p-4 shadow-sm">
-            {qr ? <img src={qr} alt="QR code d'installation" className="h-56 w-56" /> : <div className="h-56 w-56 animate-pulse rounded-xl bg-muted" />}
-          </div>
-          <p className="break-all text-xs text-muted-foreground">{url}</p>
-          {deferred && <Button onClick={() => installNow()}><Download className="mr-1 h-4 w-4" />Installer aussi sur cet ordinateur</Button>}
-        </DialogContent>
-      </Dialog>
-    </>
-  );
+  return <MobileDownloadButton className={className} label={label} />;
 }

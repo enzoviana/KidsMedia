@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Activity, CheckCircle2, Copy, CreditCard, Info, KeyRound, Link2, Loader2, Mail, MessageSquareText, RefreshCw, Save, Send, ShieldCheck, XCircle } from "lucide-react";
+import { Activity, Apple, CheckCircle2, Copy, CreditCard, Info, KeyRound, Link2, Loader2, Mail, MessageSquareText, RefreshCw, Save, Send, ShieldCheck, Smartphone, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { DashboardShell } from "@/components/dash/shell";
 import { Panel } from "@/components/dash/widgets";
@@ -13,6 +13,8 @@ import { specs } from "@/lib/specs";
 import { send } from "@/lib/mutate";
 import { apiFetch, API_BASE } from "@/lib/api";
 import { useApiOrDemo } from "@/lib/use-api";
+import { qrDataUrl } from "@/lib/qr";
+import { absoluteUrl, clearAppLinksCache, fetchAppLinks, type AppLinks } from "@/lib/app-links";
 
 export const Route = createFileRoute("/dev/configuration")({
   head: () => ({
@@ -70,6 +72,9 @@ const groups: Group[] = [
     { key: "FRONTEND_FACTURES_URL", label: "Lien factures", hint: "…/factures" },
     { key: "FRONTEND_PREFERENCES_URL", label: "Lien préférences", hint: "…/preferences" },
     { key: "FRONTEND_SUPPORT_URL", label: "Lien support", hint: "…/support" },
+    { key: "MOBILE_IOS_TESTFLIGHT_URL", label: "Lien public TestFlight (iPhone)", hint: "https://testflight.apple.com/join/XXXXXXXX — affiché dans le QR code iPhone du site" },
+    { key: "MOBILE_ANDROID_APK_URL", label: "Lien du fichier APK (Android)", hint: "https://…/kidsmed-android.apk ou /downloads/kidsmed-android.apk — affiché dans le QR code Android" },
+    { key: "MOBILE_APP_VERSION", label: "Version de l'application mobile", hint: "1.0.0 — affichée sous le QR code" },
   ]},
   { key: "stripe", title: "Paiement (Stripe)", icon: CreditCard, fields: [
     { key: "STRIPE_SECRET_KEY", label: "Clé secrète Stripe", secret: true, hint: "sk_live_… ou sk_test_…" },
@@ -120,11 +125,69 @@ const demo: Record<string, unknown> = {
   CORS_ORIGINS: "https://kidsmedia.vercel.app,http://localhost:8080",
   MSG_MFA: "Kids'Med : votre code est {code}. Valable 10 minutes.",
   MSG_ALERTE_ACCES: "Accès refusé pour {nom} : {motif} ({lieu}).",
+  MOBILE_IOS_TESTFLIGHT_URL: "https://testflight.apple.com/join/4y5ZmMQk",
+  MOBILE_ANDROID_APK_URL: "https://github.com/enzoviana/KidsMedia/releases/download/apk-v1.0.0/kidsmed-android.apk",
+  MOBILE_APP_VERSION: "1.0.0",
   _lectureSeule: LECTURE_SEULE.map((key) => ({ key, configure: key === "DATABASE_URL" || key === "JWT_SECRET" })),
 };
 
 /** Base de l'API telle qu'appelée par le frontend (sans le suffixe /api). */
 const apiRoot = API_BASE.replace(/\/+$/, "").replace(/\/api$/, "");
+
+/** Aperçu des deux QR codes réellement servis par le site (route publique /public/app-links). */
+function MobileLinksPreview() {
+  const [links, setLinks] = useState<AppLinks | null>(null);
+  const [busy, setBusy] = useState(false);
+  const reload = async () => {
+    setBusy(true);
+    clearAppLinksCache();
+    setLinks(await fetchAppLinks(true));
+    setBusy(false);
+  };
+  useEffect(() => { void reload(); }, []);
+  const preview = (raw: string) => {
+    try {
+      return raw ? qrDataUrl(absoluteUrl(raw), 200) : "";
+    } catch {
+      return "";
+    }
+  };
+  const rows: { key: "android" | "ios"; label: string; icon: typeof Apple; raw: string; vide: string }[] = [
+    { key: "android", label: "Android · APK", icon: Smartphone, raw: links?.android ?? "", vide: "Aucun APK enregistré" },
+    { key: "ios", label: "iPhone · TestFlight", icon: Apple, raw: links?.ios ?? "", vide: "Aucun lien TestFlight enregistré" },
+  ];
+  return (
+    <Panel
+      title="Aperçu des QR codes du site"
+      icon={Smartphone}
+      actions={<Button size="sm" variant="outline" onClick={reload} disabled={busy}>{busy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-1 h-4 w-4" />}Actualiser</Button>}
+    >
+      <p className="mb-3 text-xs text-muted-foreground">
+        Ce que voit le visiteur : il choisit Android ou iPhone, puis scanne le QR code. Les liens sont lus sans session
+        via <code>/api/public/app-links</code> ; l'enregistrement est immédiat après « Enregistrer ».
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {rows.map((row) => {
+          const url = absoluteUrl(row.raw);
+          const qr = preview(row.raw);
+          return (
+            <div key={row.key} className="rounded-xl border bg-card p-3 text-center">
+              <p className="flex items-center justify-center gap-1.5 text-sm font-semibold"><row.icon className="h-4 w-4" />{row.label}</p>
+              <div className="mx-auto my-2 grid h-[10.5rem] w-[10.5rem] place-items-center rounded-xl bg-muted/40">
+                {qr ? <img src={qr} alt={`QR code ${row.label}`} className="h-[10rem] w-[10rem]" /> : <span className="px-2 text-xs text-muted-foreground">{row.vide}</span>}
+              </div>
+              <p className="break-all text-[11px] text-muted-foreground">{url || "—"}</p>
+              <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${url ? (links?.source === "api" ? "bg-success/15 text-success" : "bg-muted text-muted-foreground") : "bg-warning/20 text-warning-foreground"}`}>
+                {url ? (links?.source === "api" ? "Enregistré" : "Valeur par défaut") : "À renseigner"}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </Panel>
+  );
+}
+
 
 function Page() {
   const qc = useQueryClient();
@@ -158,6 +221,7 @@ function Page() {
       const res = await send("PUT", specs.devConfigSet.path, v);
       toast.success(`Configuration enregistrée${res.demo ? " (démo)" : ""}`);
       setV({});
+      clearAppLinksCache();
       if (!res.demo) {
         await qc.invalidateQueries({ queryKey: ["api", specs.devConfig.id] });
         await verifier();
@@ -274,10 +338,11 @@ function Page() {
         </TabsList>
 
         {groups.filter((g) => g.key !== "stripe").map((g) => (
-          <TabsContent key={g.key} value={g.key}>
+          <TabsContent key={g.key} value={g.key} className={g.key === "links" ? "grid gap-4 lg:grid-cols-2 lg:items-start" : undefined}>
             <Panel title={g.title} icon={g.icon} spec={specs.devConfig} demo={r.demo} reason={r.reason}>
               {champs(g)}
             </Panel>
+            {g.key === "links" && <MobileLinksPreview />}
           </TabsContent>
         ))}
 

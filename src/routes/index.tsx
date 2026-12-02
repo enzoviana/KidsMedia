@@ -21,6 +21,7 @@ import {
   Users,
 } from "lucide-react";
 import { isStandalone } from "@/components/pwa/install";
+import { AppDownloadLink } from "@/components/pwa/app-download";
 import { MarketingLayout, CtaBand, SectionHeading, CheckItem } from "@/components/marketing/layout";
 import { JsonLd } from "@/components/marketing/json-ld";
 import { seoHead, organizationJsonLd, softwareJsonLd, faqJsonLd } from "@/lib/seo";
@@ -140,6 +141,7 @@ function Home() {
               >
                 Explorer la plateforme
               </Link>
+              <AppDownloadLink tone="dark" />
             </div>
             <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px] text-white/55">
               <span className="inline-flex items-center gap-2">
