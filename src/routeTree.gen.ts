@@ -55,6 +55,7 @@ import { Route as AdminContactsRouteImport } from './routes/admin.contacts'
 import { Route as AdminGroupesRouteImport } from './routes/admin.groupes'
 import { Route as AdminLiaisonsRouteImport } from './routes/admin.liaisons'
 import { Route as AdminLogsRouteImport } from './routes/admin.logs'
+import { Route as AdminParametresRouteImport } from './routes/admin.parametres'
 import { Route as AdminPromotionsRouteImport } from './routes/admin.promotions'
 import { Route as AdminRgpdRouteImport } from './routes/admin.rgpd'
 import { Route as AdminSecuriteRouteImport } from './routes/admin.securite'
@@ -308,6 +309,11 @@ const AdminLogsRoute = AdminLogsRouteImport.update({
   path: '/admin/logs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminParametresRoute = AdminParametresRouteImport.update({
+  id: '/admin/parametres',
+  path: '/admin/parametres',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminPromotionsRoute = AdminPromotionsRouteImport.update({
   id: '/admin/promotions',
   path: '/admin/promotions',
@@ -466,6 +472,7 @@ export interface FileRoutesByFullPath {
   '/admin/groupes': typeof AdminGroupesRoute
   '/admin/liaisons': typeof AdminLiaisonsRoute
   '/admin/logs': typeof AdminLogsRoute
+  '/admin/parametres': typeof AdminParametresRoute
   '/admin/promotions': typeof AdminPromotionsRoute
   '/admin/rgpd': typeof AdminRgpdRoute
   '/admin/securite': typeof AdminSecuriteRoute
@@ -536,6 +543,7 @@ export interface FileRoutesByTo {
   '/admin/groupes': typeof AdminGroupesRoute
   '/admin/liaisons': typeof AdminLiaisonsRoute
   '/admin/logs': typeof AdminLogsRoute
+  '/admin/parametres': typeof AdminParametresRoute
   '/admin/promotions': typeof AdminPromotionsRoute
   '/admin/rgpd': typeof AdminRgpdRoute
   '/admin/securite': typeof AdminSecuriteRoute
@@ -607,6 +615,7 @@ export interface FileRoutesById {
   '/admin/groupes': typeof AdminGroupesRoute
   '/admin/liaisons': typeof AdminLiaisonsRoute
   '/admin/logs': typeof AdminLogsRoute
+  '/admin/parametres': typeof AdminParametresRoute
   '/admin/promotions': typeof AdminPromotionsRoute
   '/admin/rgpd': typeof AdminRgpdRoute
   '/admin/securite': typeof AdminSecuriteRoute
@@ -679,6 +688,7 @@ export interface FileRouteTypes {
     | '/admin/groupes'
     | '/admin/liaisons'
     | '/admin/logs'
+    | '/admin/parametres'
     | '/admin/promotions'
     | '/admin/rgpd'
     | '/admin/securite'
@@ -749,6 +759,7 @@ export interface FileRouteTypes {
     | '/admin/groupes'
     | '/admin/liaisons'
     | '/admin/logs'
+    | '/admin/parametres'
     | '/admin/promotions'
     | '/admin/rgpd'
     | '/admin/securite'
@@ -819,6 +830,7 @@ export interface FileRouteTypes {
     | '/admin/groupes'
     | '/admin/liaisons'
     | '/admin/logs'
+    | '/admin/parametres'
     | '/admin/promotions'
     | '/admin/rgpd'
     | '/admin/securite'
@@ -890,6 +902,7 @@ export interface RootRouteChildren {
   AdminGroupesRoute: typeof AdminGroupesRoute
   AdminLiaisonsRoute: typeof AdminLiaisonsRoute
   AdminLogsRoute: typeof AdminLogsRoute
+  AdminParametresRoute: typeof AdminParametresRoute
   AdminPromotionsRoute: typeof AdminPromotionsRoute
   AdminRgpdRoute: typeof AdminRgpdRoute
   AdminSecuriteRoute: typeof AdminSecuriteRoute
@@ -1239,6 +1252,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLogsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/parametres': {
+      id: '/admin/parametres'
+      path: '/admin/parametres'
+      fullPath: '/admin/parametres'
+      preLoaderRoute: typeof AdminParametresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/promotions': {
       id: '/admin/promotions'
       path: '/admin/promotions'
@@ -1442,6 +1462,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminGroupesRoute: AdminGroupesRoute,
   AdminLiaisonsRoute: AdminLiaisonsRoute,
   AdminLogsRoute: AdminLogsRoute,
+  AdminParametresRoute: AdminParametresRoute,
   AdminPromotionsRoute: AdminPromotionsRoute,
   AdminRgpdRoute: AdminRgpdRoute,
   AdminSecuriteRoute: AdminSecuriteRoute,

@@ -2,7 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import type { LinkProps } from "@tanstack/react-router";
 import {
   LayoutDashboard, Baby, LayoutGrid, Users, NotebookPen, Pill, FileText, ClipboardCheck, MessageSquare, Bell, Star,
-  Stethoscope, HeartPulse, Building2, BrainCircuit, ScrollText, UserCog, CreditCard, Tag, Percent, ShieldAlert, Bug, LifeBuoy, Database, Network, Link2, Wallet, Sparkles, Lock, Heart, MapPinned, Gauge, FileLock2, DatabaseZap, MailOpen, Mail, Syringe,
+  Stethoscope, HeartPulse, Building2, BrainCircuit, ScrollText, UserCog, CreditCard, Tag, Percent, ShieldAlert, Bug, LifeBuoy, Database, Network, Link2, Wallet, Sparkles, Lock, Heart, MapPinned, Gauge, FileLock2, DatabaseZap, MailOpen, Mail, Syringe, Settings2,
 } from "lucide-react";
 import type { RoleKey } from "@/lib/api";
 
@@ -104,6 +104,7 @@ export const roleNav: Record<RoleKey, NavLinkGroup[]> = {
       { label: "Registre RGPD", icon: FileLock2, to: "/admin/rgpd" },
       { label: "Sécurité d'accès", icon: Lock, to: "/admin/securite" },
       { label: "Messages du site", icon: Mail, to: "/admin/contacts" },
+      { label: "Paramètres de paiement", icon: Settings2, to: "/admin/parametres" },
     ]},
     { label: "Communication", items: com.items.filter((i) => i !== abo) },
   ],
