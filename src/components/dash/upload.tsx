@@ -13,6 +13,23 @@ import { useQueryClient } from "@tanstack/react-query";
 import { documentsLibres, demoEnfants } from "@/lib/demo-enfants";
 import { fullName } from "./widgets";
 
+const ACCEPTED_DOCUMENT = /\.(pdf|jpe?g|png|webp|heic|heif|docx?|odt|rtf|txt)$/i;
+const ACCEPTED_MIME = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.oasis.opendocument.text",
+  "application/rtf",
+  "text/plain",
+]);
+const ACCEPT_ATTRIBUTE = ".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.doc,.docx,.odt,.rtf,.txt";
+const FORMATS_LABEL = "PDF, JPG, PNG, WEBP, DOCX, DOC, ODT, TXT";
+
 /** Bouton + fenêtre « Déposer un document » (upload direct, multipart). */
 export function UploadDocButton({ enfantId, defaultType, onUploaded, label = "Déposer un document", size, types }: {
   enfantId?: string; defaultType?: string; onUploaded?: (doc: any) => void; label?: string; size?: "sm" | "default";
@@ -40,7 +57,7 @@ export function UploadDocButton({ enfantId, defaultType, onUploaded, label = "D�
     const file = fd.get("fichier");
     if (!(file instanceof File) || !file.size) { toast.error("Sélectionnez un fichier."); return; }
     if (file.size > 10 * 1024 * 1024) { toast.error("Le fichier dépasse 10 Mo."); return; }
-    if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) { toast.error("Format accepté : PDF, JPG ou PNG."); return; }
+    if (!ACCEPTED_DOCUMENT.test(file.name) && !ACCEPTED_MIME.has(file.type)) { toast.error(`Format accepté : ${FORMATS_LABEL}.`); return; }
     setBusy(true);
     try {
       const r = await writeSpec(spec, fd);
@@ -63,10 +80,10 @@ export function UploadDocButton({ enfantId, defaultType, onUploaded, label = "D�
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Déposer un document</DialogTitle>
-            <DialogDescription>PDF, JPG ou PNG — 10 Mo max.{spec.status !== "ok" || getSession()?.demo ? " Dépôt en démo, non conservé après rechargement." : ""}</DialogDescription>
+            <DialogDescription>{FORMATS_LABEL} — 10 Mo max.{spec.status !== "ok" || getSession()?.demo ? " Dépôt en démo, non conservé après rechargement." : ""}</DialogDescription>
           </DialogHeader>
           <form onSubmit={submit} className="space-y-3">
-            <div className="space-y-1.5"><Label htmlFor="fichier">Fichier *</Label><Input id="fichier" name="fichier" type="file" accept=".pdf,.jpg,.jpeg,.png" required /></div>
+            <div className="space-y-1.5"><Label htmlFor="fichier">Fichier *</Label><Input id="fichier" name="fichier" type="file" accept={ACCEPT_ATTRIBUTE} required /></div>
             <div className="space-y-1.5"><Label htmlFor="type">Type *</Label>
               <select id="type" name="type" defaultValue={defaultType ?? ""} required className="flex h-9 w-full rounded-md border bg-background px-3 text-sm">
                 <option value="">—</option>{typeOptions.map((d) => <option key={d}>{d}</option>)}

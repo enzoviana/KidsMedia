@@ -78,6 +78,8 @@ function EnfantPage() {
   const dossierR = useApiOrDemo<unknown>(specs.docsObligEnfant, demoDossier, v, { fallbackToDemo: !!getSession()?.demo });
   const requiredTypes = toList(dossierR.data).map((r) => String(r.type ?? "").trim()).filter(Boolean);
   const docsR = useApiOrDemo<unknown>(specs.enfantDocs, demoDocs, v);
+  const alertesR = useApiOrDemo<unknown>(specs.alertesDocuments, [], v, { fallbackToDemo: !!getSession()?.demo });
+  const alertes = toList(alertesR.data);
   const presencesR = useApiOrDemo<unknown>(specs.enfantPresences, demoPresences, v);
   const [extraDocs, setExtraDocs] = useState<any[]>([]);
   const store = useCoordination();
@@ -144,12 +146,23 @@ function EnfantPage() {
           <Panel title="Dossier d'inscription" icon={QrCode} spec={specs.docsOblig} demo={dossierR.demo} reason={dossierR.reason}>
             {requiredTypes.length ? (
               <ul className="space-y-2 text-sm">
-                {requiredTypes.map((d) => (
-                  <li key={d} className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2">{has(d) ? <CheckCircle2 className="h-4 w-4 text-success" /> : <Circle className="h-4 w-4 text-muted-foreground" />}{d}</span>
-                    {!has(d) && <UploadDocButton size="sm" label="Ajouter" enfantId={enfantId} defaultType={d} types={requiredTypes} onUploaded={(doc) => setExtraDocs((x) => [doc, ...x])} />}
-                  </li>
-                ))}
+                {requiredTypes.map((d) => {
+                  const alert = alertes.find((a: any) => sameType(a.type, d));
+                  const motif = alert?.motif ? String(alert.motif) : "";
+                  const tone = motif === "expiration_proche" ? "warning" : motif ? "danger" : "success";
+                  const label = motif === "manquant" ? "Manquante" : motif === "rejete" ? "Rejetée" : motif === "expire" ? "Expirée" : motif === "expiration_proche" ? "Expire bientôt" : "Présente";
+                  return (
+                    <li key={d} className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-2">{has(d) ? <CheckCircle2 className="h-4 w-4 text-success" /> : <Circle className="h-4 w-4 text-muted-foreground" />}{d}</span>
+                      <span className="flex items-center gap-2">
+                        <Pill tone={tone as "success" | "warning" | "danger"}>{label}</Pill>
+                        {(!has(d) || ["rejete", "expire", "expiration_proche"].includes(motif)) && (
+                          <UploadDocButton size="sm" label={has(d) ? "Remplacer" : "Ajouter"} enfantId={enfantId} defaultType={d} types={requiredTypes} onUploaded={(doc) => setExtraDocs((x) => [doc, ...x])} />
+                        )}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             ) : <Empty text="Aucun document d'inscription exigé par la crèche pour le moment." />}
           </Panel>
