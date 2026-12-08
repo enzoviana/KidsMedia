@@ -19,6 +19,7 @@ import { ChildHero, Stat } from "./dossier";
 import { ABSENCE_MOTIFS } from "@/lib/terrain-rules";
 import { QrScanner } from "@/components/dash/qr-scanner";
 import { SOS_DUREE_HEURES, SOS_MAX_SCANS, demoSos, sosExpiresLabel } from "@/lib/sos";
+import { diagnosticLabel, symptomLabel } from "@/lib/diagnostics-format";
 
 const name = (e: any) => [e?.prenom, e?.nom].filter(Boolean).join(" ") || "—";
 const etabId = () => userParams(getSession()?.user ?? ({} as any))["etablissementId"];
@@ -79,7 +80,7 @@ export function ParentHome({ open, go }: { open: (id: string) => void; go: (t: s
       </div>
       <div className="grid grid-cols-3 gap-2"><Stat icon={Activity} v={`${e.poids ?? "—"} kg`} l="Poids" tone="blue" /><Stat icon={TrendingUp} v={`${e.taille ?? "—"} cm`} l="Taille" tone="green" /><Stat icon={AlertTriangle} v={String((e.allergies ?? []).length)} l="Allergies" tone="pink" /></div>
       {last && <Glass><div className="flex items-center gap-2"><IconTile icon={Sparkles} tone="pink" /><p className="flex-1 font-bold">Dernier diagnostic IA</p><b className="font-display text-xl text-mobile-pink">{last.confiance ?? "—"}%</b></div>
-        <p className="mt-3 font-display text-lg font-bold">{last.resultat ?? last.diagnostic}</p><p className="text-muted-foreground">{(last.symptomes ?? []).join(" · ")}</p>
+        <p className="mt-3 font-display text-lg font-bold">{diagnosticLabel(last)}</p><p className="text-muted-foreground">{symptomLabel(last)}</p>
         <button onClick={() => go("diagnostic")} className="mt-4 flex h-9 w-full items-center justify-center gap-2 rounded-full border font-semibold text-mobile-blue">Nouveau diagnostic <ArrowRight className="h-5 w-5" /></button></Glass>}
       <Glass><div className="flex items-center gap-2"><IconTile icon={Bell} tone="blue" /><p className="flex-1 font-bold">Notifications</p>{notifs.length > 0 && <span className="grid h-7 w-7 place-items-center rounded-full bg-mobile-pink text-[13px] font-bold text-on-vivid">{notifs.length}</span>}</div>
         {notifs.length === 0 ? <p className="mt-3 text-muted-foreground">Tout est lu.</p> : notifs.map((x: any, i: number) => <div key={x.id ?? i} className="mt-4 flex gap-2"><span className={`mt-2 h-2.5 w-2.5 shrink-0 rounded-full ${i % 2 ? "bg-mobile-pink" : "bg-mobile-blue"}`} /><div><p className="font-semibold">{x.titre}</p><p className="text-muted-foreground">{x.message}</p></div></div>)}
@@ -187,7 +188,7 @@ export function ParentHistory({ open }: { open: (id: string) => void }) {
         {(e?.vaccins ?? []).map((v: any, i: number) => <div key={i} className="mt-3 flex items-center justify-between"><span>{v.nom ?? v}</span><Pill tone={v.statut === "rappel" ? "warn" : "green"}>{v.statut === "rappel" ? "Rappel" : "À jour"}</Pill></div>)}</Glass>
       <SectionTitle>Historique des diagnostics</SectionTitle>
       {diags.length === 0 ? <Empty>Aucun diagnostic.</Empty> : diags.map((x: any, i: number) => (
-        <Glass key={x.id ?? i}><div className="flex items-center justify-between"><p className="font-bold">{x.resultat ?? x.diagnostic}</p><b className="text-mobile-pink">{x.confiance}%</b></div><p className="text-[13px] text-muted-foreground">{(x.symptomes ?? []).join(" · ")} · {x.at ? ago(x.at) : ""}</p>{x.conseil && <p className="mt-2">{x.conseil}</p>}</Glass>
+        <Glass key={x.id ?? i}><div className="flex items-center justify-between"><p className="font-bold">{diagnosticLabel(x)}</p><b className="text-mobile-pink">{x.confiance}%</b></div><p className="text-[13px] text-muted-foreground">{symptomLabel(x)} · {x.at ? ago(x.at) : ""}</p>{x.conseil && <p className="mt-2">{x.conseil}</p>}</Glass>
       ))}
     </div>
   );
@@ -359,7 +360,7 @@ export function CrecheAssistant() {
         <Reco icon={Droplet} tone="blue">Intensifiez l'hydratation par temps chaud.</Reco>
         <Reco icon={ShieldCheck} tone="green">Aucune allergie alimentaire déclenchée ces 30 derniers jours.</Reco></Glass>
       <Glass><p className="text-[15px] font-bold">Diagnostics IA récents</p>
-        {diags.slice(0, 5).map((x: any, i: number) => <div key={x.id ?? i} className="mt-3 border-t pt-3"><p className="font-semibold">{name(x.enfant)}</p><p className="text-[13px] text-muted-foreground">{x.resultat ?? x.diagnostic} · {x.confiance}%</p></div>)}</Glass>
+        {diags.slice(0, 5).map((x: any, i: number) => <div key={x.id ?? i} className="mt-3 border-t pt-3"><p className="font-semibold">{name(x.enfant)}</p><p className="text-[13px] text-muted-foreground">{diagnosticLabel(x)} · {x.confiance}%</p></div>)}</Glass>
     </div>
   );
 }

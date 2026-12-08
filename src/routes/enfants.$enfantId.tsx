@@ -16,6 +16,7 @@ import { Panel } from "@/components/dash/widgets";
 import { VaccinPanel, ConsentPanel, AccesHistorique, AccessGuard, SignalerButton, SosHistorique } from "@/components/dash/medical";
 import { MedicalExchanges } from "@/components/dash/coordination";
 import { useCoordination } from "@/lib/coordination";
+import { diagnosticLabel, symptomLabel } from "@/lib/diagnostics-format";
 
 export const Route = createFileRoute("/enfants/$enfantId")({
   head: () => ({
@@ -49,6 +50,8 @@ function sameType(a: unknown, b: unknown) {
 function Row({ k, v }: { k: string; v: React.ReactNode }) {
   return <div className="flex justify-between gap-4 border-b py-2 text-sm last:border-0"><span className="text-muted-foreground">{k}</span><span className="text-right font-medium">{v}</span></div>;
 }
+
+
 
 function EnfantPage() {
   const { enfantId } = Route.useParams();
@@ -117,7 +120,7 @@ function EnfantPage() {
             })}
           </DataPanel>
           <DataPanel title="Diagnostics IA" icon={BrainCircuit} spec={specs.enfantDiag} demoData={demoDiag} vars={v}>
-            {(d) => toList(d).length ? toList(d).map((x, i) => <Row key={i} k={`${fmtDate(x.createdAt)} · ${(x.symptomes ?? []).join(", ")}`} v={x.resultat} />) : <Empty />}
+            {(d) => toList(d).length ? toList(d).map((x, i) => <Row key={i} k={`${fmtDate(x.createdAt)} · ${symptomLabel(x)}`} v={diagnosticLabel(x)} />) : <Empty />}
           </DataPanel>
           <DataPanel title="Transmissions" icon={NotebookPen} spec={specs.enfantTrans} demoData={demoTrans} vars={v}>
             {(d) => toList(d).length ? toList(d).map((t, i) => <Row key={i} k={t.type} v={t.contenu ?? t.message} />) : <Empty />}

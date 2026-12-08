@@ -4,6 +4,7 @@ import { ListPage, type Col } from "@/components/dash/list-page";
 import { EnfantLink, type Crud } from "@/components/dash/crud";
 import { Pill, fullName, fmtDate } from "@/components/dash/widgets";
 import { specs } from "@/lib/specs";
+import { diagnosticLabel, symptomLabel } from "@/lib/diagnostics-format";
 
 export const Route = createFileRoute("/diagnostics")({
   head: () => ({
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/diagnostics")({
 });
 
 const demo: any[] = [{enfant:{prenom:"Léa",nom:"Martin"},symptomes:["fièvre","toux"],resultat:"Rhinopharyngite probable",confiance:0.82,createdAt:new Date().toISOString()},{enfant:{prenom:"Lucas",nom:"Durand"},symptomes:["éruption"],resultat:"Varicelle à confirmer",confiance:0.64,createdAt:new Date().toISOString()}];
-const cols: Col[] = [{label:"Date",render:(r)=>fmtDate(r.createdAt)},{label:"Enfant",render:(r)=><EnfantLink e={r.enfant} />},{label:"Symptômes",render:(r)=>(r.symptomes??[]).join(", ")},{label:"Résultat",render:(r)=><span className="font-medium">{r.resultat??"—"}</span>},{label:"Confiance",render:(r)=><Pill tone={(r.confiance??0)>0.75?"success":"warning"}>{Math.round((r.confiance??0)*100)} %</Pill>}];
+const cols: Col[] = [{label:"Date",render:(r)=>fmtDate(r.createdAt)},{label:"Enfant",render:(r)=><EnfantLink e={r.enfant} />},{label:"Symptômes",render:(r)=>symptomLabel(r)},{label:"Résultat",render:(r)=><span className="font-medium">{diagnosticLabel(r)}</span>},{label:"Confiance",render:(r)=><Pill tone={(r.confiance??0)>0.75?"success":"warning"}>{Math.round((r.confiance??0)*100)} %</Pill>}];
 
 // La création passe par /analyse-ia : il n'existe pas de POST /diagnostics.
 // L'ancien bouton « Ajouter » envoyait vers cette route inexistante (404).
