@@ -94,7 +94,17 @@ function Page() {
   const st = res ? risqueStyle[res.niveau_risque] : null;
 
   return (
-    <DashboardShell title="Signaler un symptôme" actions={<DemoBadge spec={specs.iaAnalyse} reason="Route manquante dans l'API" />}>
+    <DashboardShell
+      title="Signaler un symptôme"
+      actions={
+        !sessionReelle ? (
+          <DemoBadge
+            spec={specs.iaAnalyse}
+            reason="Connectez-vous avec un compte réel pour lancer l'analyse OpenCode. Le mode démo est affiché uniquement sans session."
+          />
+        ) : undefined
+      }
+    >
       <div className="grid gap-4 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-3">
           <Panel title="1. Enfant concerné" icon={Sparkles}>

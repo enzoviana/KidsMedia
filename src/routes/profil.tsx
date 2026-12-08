@@ -139,7 +139,7 @@ function Profil() {
             <Button type="submit" disabled={busy}>Modifier</Button>
           </form>
         </Panel>
-        <Panel title="Mes données (RGPD)" icon={Download} actions={<DemoBadge spec={specs.exportData} reason="Route « À venir » dans la documentation" />}>
+        <Panel title="Mes données (RGPD)" icon={Download} actions={specs.exportData.status !== "ok" ? <DemoBadge spec={specs.exportData} reason="Export RGPD indisponible sur cette version de l'API." /> : undefined}>
           <p className="mb-3 text-sm text-muted-foreground">Demandez l'accès, la rectification, l'effacement ou l'anonymisation de vos données.</p>
           <RgpdButton />
         </Panel>

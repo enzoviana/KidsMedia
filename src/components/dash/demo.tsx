@@ -40,7 +40,7 @@ export function specToText(s: RouteSpec) {
   return lines.join("\n");
 }
 
-const statusLabel = { ok: "Existe — mais n'a pas répondu", soon: "À venir (dans votre doc)", missing: "À créer" };
+const statusLabel = { ok: "Existe — appelable", soon: "À venir (dans votre doc)", missing: "À créer" };
 
 export function SpecDetail({ spec, reason }: { spec: RouteSpec; reason?: string | undefined }) {
   return (

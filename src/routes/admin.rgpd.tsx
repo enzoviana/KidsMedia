@@ -78,7 +78,7 @@ function Page() {
 
   return (
     <DashboardShell role="admin" title="Registre RGPD" actions={<Button onClick={() => window.print()} variant="outline"><ScrollText className="mr-1 h-4 w-4" />Imprimer / PDF</Button>}>
-      <Panel title="Exports pour un contrôle" icon={Download} actions={<DemoBadge spec={specs.rgpdExport} reason="Route manquante dans l'API" />}>
+      <Panel title="Exports pour un contrôle" icon={Download} actions={specs.rgpdExport.status !== "ok" ? <DemoBadge spec={specs.rgpdExport} reason="Export RGPD indisponible sur cette version de l'API." /> : undefined}>
         <div className="mb-4 flex flex-wrap items-end gap-3">
           <div><Label htmlFor="du">Du</Label><Input id="du" type="date" value={du} onChange={(e) => setDu(e.target.value)} /></div>
           <div><Label htmlFor="au">Au</Label><Input id="au" type="date" value={au} onChange={(e) => setAu(e.target.value)} /></div>
